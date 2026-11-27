@@ -72,6 +72,9 @@ h1,h2,h3{font-family:var(--font-display);margin:0;letter-spacing:.01em;text-wrap
 /* hero */
 .hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
 .hero{isolation:isolate}
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(12,3,48,.55) 0%,rgba(12,3,48,0) 45%),linear-gradient(90deg,rgba(12,3,48,.78) 0%,rgba(12,3,48,.45) 55%,rgba(12,3,48,.15) 100%),var(--bn) center/cover no-repeat}
+
 .ring{--p:0;position:relative;width:136px;height:136px;border-radius:50%;flex:none;display:grid;place-items:center;margin-bottom:10px;background:conic-gradient(#ffd978 0,#ff7ac8 calc(var(--p)*.55%),#8f7dff calc(var(--p)*1%),rgba(255,255,255,.14) 0);transition:background .6s}
 .ring::before{content:"";position:absolute;inset:-3px;z-index:-1;border-radius:50%;background:inherit;filter:blur(11px);opacity:.6;animation:rglow 2.8s ease-in-out infinite alternate}
 @keyframes rglow{from{opacity:.35;transform:scale(.97)}to{opacity:.8;transform:scale(1.04)}}
@@ -1682,12 +1685,59 @@ function mainBlock(q, withTitle){
 }
 
 /* ---------- views ---------- */
+
+/* ---------- evre bannerları: hero kartının arka planı (özgün, kodla çizilir) ---------- */
+function bannerSvg(e){
+  var P = BPAL[e], c1 = P[0], c2 = P[1], rnd = mkRng(777+e*131), i, x, y, g = '';
+  function star(n, rmax){ var o=''; for(i=0;i<n;i++){ o += '<circle cx="'+(rnd()*400).toFixed(0)+'" cy="'+(rnd()*rmax).toFixed(0)+'" r="'+(0.5+rnd()*1.3).toFixed(1)+'" fill="#fff" opacity="'+(0.25+rnd()*0.6).toFixed(2)+'"/>'; } return o; }
+  var bg = '<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a0a4d"/><stop offset="1" stop-color="#0c0330"/></linearGradient>'
+    +'<radialGradient id="r" cx=".85" cy=".2" r=".9"><stop offset="0" stop-color="'+c1+'" stop-opacity=".75"/><stop offset="1" stop-color="'+c1+'" stop-opacity="0"/></radialGradient>'
+    +'<linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c1+'" stop-opacity=".55"/><stop offset="1" stop-color="'+c1+'" stop-opacity=".05"/></linearGradient></defs><rect width="400" height="200" fill="url(#b)"/><rect width="400" height="200" fill="url(#r)"/>';
+  if(e===0){ /* şafak tepeleri */
+    g += '<circle cx="320" cy="120" r="46" fill="'+c2+'" opacity=".5"/>'
+      +'<path d="M0 150C60 120 120 140 180 128S300 110 400 140V200H0Z" fill="'+c1+'" opacity=".35"/>'
+      +'<path d="M0 172C80 150 150 168 230 155S350 150 400 165V200H0Z" fill="'+c1+'" opacity=".55"/>'+star(14,90);
+  } else if(e===1){ /* yükselen çizgiler */
+    for(i=0;i<9;i++){ x = 160+i*28; g += '<line x1="'+x+'" y1="200" x2="'+(x+60)+'" y2="0" stroke="'+c2+'" stroke-width="'+(i%3===0?1.6:.7)+'" opacity="'+(0.15+i*0.05).toFixed(2)+'"/>'; }
+    g += '<path d="M180 200L300 40L420 200Z" fill="url(#m)" opacity=".5"/>';
+  } else if(e===2){ /* dağ sıraları */
+    g += '<path d="M0 170L70 110L120 150L200 70L270 140L330 95L400 150V200H0Z" fill="'+c1+'" opacity=".35"/>'
+      +'<path d="M0 185L90 135L150 170L240 105L320 165L400 125V200H0Z" fill="'+c1+'" opacity=".55"/>'
+      +'<path d="M200 70L186 92L200 86L214 94Z" fill="#fff" opacity=".6"/>'+star(16,70);
+  } else if(e===3){ /* dalga ve dönüşüm halkaları */
+    for(i=0;i<5;i++) g += '<path d="M0 '+(110+i*18)+'C80 '+(80+i*18)+' 140 '+(150+i*10)+' 220 '+(115+i*16)+'S350 '+(90+i*16)+' 400 '+(120+i*14)+'" fill="none" stroke="'+c2+'" stroke-width="'+(1+i*0.25)+'" opacity="'+(0.18+i*0.1).toFixed(2)+'"/>';
+    g += '<circle cx="330" cy="70" r="38" fill="none" stroke="'+c2+'" stroke-width="1" opacity=".5"/><circle cx="330" cy="70" r="24" fill="none" stroke="'+c1+'" stroke-width="2" opacity=".7"/>';
+  } else if(e===4){ /* kristal yüzeyler */
+    var pts = [[220,200],[270,60],[330,150],[380,30],[400,120]];
+    g += '<path d="M220 200L270 60L330 150Z" fill="'+c1+'" opacity=".4"/><path d="M270 60L330 150L380 30Z" fill="'+c2+'" opacity=".22"/><path d="M330 150L380 30L400 120L400 200Z" fill="'+c1+'" opacity=".5"/><path d="M150 200L200 110L240 200Z" fill="'+c1+'" opacity=".25"/>'
+      +pts.map(function(q){return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2" fill="#fff" opacity=".8"/>';}).join('')+star(14,100);
+  } else if(e===5){ /* takımyıldız ve ay */
+    var cs = [[250,50],[290,90],[330,60],[360,110],[310,140]];
+    g += '<circle cx="345" cy="55" r="30" fill="'+c2+'" opacity=".3"/><circle cx="356" cy="49" r="28" fill="#0c0330" opacity=".85"/>'
+      +'<polyline points="'+cs.map(function(q){return q.join(',');}).join(' ')+'" fill="none" stroke="'+c2+'" stroke-width=".9" opacity=".6"/>'
+      +cs.map(function(q){return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" fill="'+c2+'"/>';}).join('')+star(26,200);
+  } else if(e===6){ /* güneş ışınları */
+    for(i=0;i<16;i++){ var a=(i*22.5-90)*Math.PI/180, a2=a+0.09; g += '<path d="M330 150L'+(330+420*Math.cos(a)).toFixed(0)+' '+(150+420*Math.sin(a)).toFixed(0)+'L'+(330+420*Math.cos(a2)).toFixed(0)+' '+(150+420*Math.sin(a2)).toFixed(0)+'Z" fill="'+c2+'" opacity=".16"/>'; }
+    g += '<circle cx="330" cy="150" r="34" fill="'+c2+'" opacity=".55"/><circle cx="330" cy="150" r="22" fill="#fff" opacity=".5"/>';
+  } else if(e===7){ /* aurora */
+    for(i=0;i<4;i++) g += '<path d="M0 '+(70+i*22)+'C90 '+(20+i*22)+' 170 '+(120+i*14)+' 260 '+(60+i*20)+'S360 '+(30+i*18)+' 400 '+(70+i*20)+'V'+(110+i*24)+'C320 '+(70+i*24)+' 250 '+(150+i*10)+' 160 '+(110+i*18)+'S50 '+(80+i*20)+' 0 '+(120+i*20)+'Z" fill="'+(i%2?c2:c1)+'" opacity="'+(0.12+i*0.05).toFixed(2)+'"/>';
+    g += star(30,120);
+  } else if(e===8){ /* nebula */
+    g += '<ellipse cx="300" cy="90" rx="120" ry="52" fill="'+c1+'" opacity=".3" transform="rotate(-18 300 90)"/><ellipse cx="340" cy="110" rx="80" ry="30" fill="'+c2+'" opacity=".2" transform="rotate(-18 340 110)"/>'+star(46,200)
+      +'<path d="M300 60L304 84L328 88L304 92L300 116L296 92L272 88L296 84Z" fill="#fff" opacity=".7"/>';
+  } else { /* sonsuzluk: halkalar ve evren */
+    for(i=0;i<5;i++) g += '<circle cx="320" cy="100" r="'+(30+i*28)+'" fill="none" stroke="'+(i%2?c2:c1)+'" stroke-width="'+(i===0?2:.8)+'" opacity="'+(0.7-i*0.1).toFixed(2)+'" '+(i%2?'stroke-dasharray="3 7"':'')+'/>';
+    g += '<circle cx="320" cy="100" r="14" fill="'+c2+'" opacity=".8"/>'+star(40,200);
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">'+bg+g+'</svg>';
+}
+function bannerUrl(e){ return 'url("data:image/svg+xml,'+encodeURIComponent(bannerSvg(e))+'")'; }
 function viewDashboard(){
   var li = levelInfo(state.totalXp), s = streak();
   var act = activeItems(), dn = doneItems();
   var ms = mains().filter(function(q){return !q.done;});
   var name = '<span class="name-btn" style="cursor:default">'+esc(state.name)+'</span>';
-  var hero = '<section class="card hero" aria-label="Karakter özeti">'
+  var hero = '<section class="card hero" aria-label="Karakter özeti" style="--bn:'+bannerUrl(li.level>=10000?9:evreIdx(li.level)).replace(/"/g,'&quot;')+'">'
     +'<div class="ring'+frameCls()+'" style="--p:'+li.pct+frameVars()+'"><i class="tk"></i><button type="button" class="av avbtn" data-act="photo-pick" aria-label="Profil fotoğrafını değiştir"><img class="'+(state.photo?'ph':'')+'" src="'+(state.photo||AVATAR)+'" alt="'+esc(state.name)+' profil fotoğrafı" width="98" height="98"><span class="avcam" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>'+(state.photo?'<button type="button" class="avrm" data-act="photo-remove">Kaldır</button>':'')+'<input type="file" id="photo-input" accept="image/*" hidden></div>'
     +'<div class="hero-main"><div class="lvb">'+badgeSvg(li.level,92)+'</div><div class="name-row">'+name+'</div><div class="rank">'+esc(rankFor(li.level))+'</div>'
     +'<div class="xp-line"><span>XP</span><span>'+li.cur+' / '+li.need+' &middot; toplam '+state.totalXp+'</span></div>'
